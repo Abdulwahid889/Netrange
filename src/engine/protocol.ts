@@ -23,6 +23,7 @@ export type ToWorker =
   | { type: "runScript"; code: string; from?: string }
   | { type: "stopScript" }
   | { type: "portTest"; from: string; ip: string; port: number }
+  | { type: "launchAttack"; id: string }
   | { type: "play" }
   | { type: "pause" }
   | { type: "speed"; value: number };

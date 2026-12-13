@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SiteFooter, SiteNav } from "../../components/SiteNav";
+import { AppShell } from "../../components/shell/AppShell";
 import { SCENARIOS } from "../../engine/scenarios";
+import { DefendGrades } from "../../components/shell/DefendGrades";
 
 export const metadata: Metadata = { title: "Defend · NetRange" };
 
 export default function DefendPage() {
   return (
-    <div className="site">
-      <SiteNav />
+    <AppShell>
+      <div className="hub">
       <section className="page-head">
         <div className="kicker">Defend mode</div>
         <h1>Your shift in the SOC starts now.</h1>
@@ -20,11 +21,12 @@ export default function DefendPage() {
             <div className={`diff ${s.difficulty.toLowerCase()}`}>{s.difficulty}</div>
             <h3>{s.title}</h3>
             <p>{s.summary}</p>
+            <DefendGrades id={s.id} />
             <span className="go">Start shift →</span>
           </Link>
         ))}
       </section>
-      <SiteFooter />
-    </div>
+      </div>
+    </AppShell>
   );
 }

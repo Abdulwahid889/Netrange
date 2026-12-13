@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { LessonPage } from "../../../components/course/LessonPage";
+import { AppShell } from "../../../components/shell/AppShell";
 import { ALL_LESSONS, findLesson } from "../../../curriculum/tracks";
 
 export function generateStaticParams() {
@@ -15,5 +16,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!findLesson(id)) notFound();
-  return <LessonPage key={id} id={id} />;
+  return (
+    <AppShell compact>
+      <LessonPage key={id} id={id} />
+    </AppShell>
+  );
 }

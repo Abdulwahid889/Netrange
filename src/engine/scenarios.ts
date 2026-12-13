@@ -16,8 +16,21 @@ export const ATTACK_TYPES: Array<{ id: AttackType; label: string }> = [
   { id: "mcp-poisoning", label: "MCP tool poisoning" },
 ];
 
+export interface Technique {
+  id: string;
+  name: string;
+  framework: "ATT&CK" | "ATLAS";
+}
+
+export function techniqueUrl(t: Technique): string {
+  if (t.framework === "ATLAS") return `https://atlas.mitre.org/techniques/${t.id}`;
+  return `https://attack.mitre.org/techniques/${t.id.replace(".", "/")}/`;
+}
+
 export interface ScenarioInfo {
   id: string;
+  /** MITRE ATT&CK (and ATLAS, for AI attacks) techniques this scenario exercises. */
+  mitre: Technique[];
   title: string;
   difficulty: "Easy" | "Medium" | "Hard";
   summary: string;
@@ -36,6 +49,7 @@ const TAG = "attack";
 export const SCENARIOS: Scenario[] = [
   {
     id: "knock-knock",
+    mitre: [{ id: "T1595", name: "Active Scanning", framework: "ATT&CK" }, { id: "T1046", name: "Network Service Discovery", framework: "ATT&CK" }],
     title: "Knock Knock",
     difficulty: "Easy",
     summary: "Something on the internet is very curious about our web server.",
@@ -67,6 +81,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: "door-rattler",
+    mitre: [{ id: "T1110.001", name: "Brute Force: Password Guessing", framework: "ATT&CK" }, { id: "T1078", name: "Valid Accounts", framework: "ATT&CK" }],
     title: "Door Rattler",
     difficulty: "Easy",
     summary: "Repeated logins on the vendor SSH port. One of them might have worked.",
@@ -94,6 +109,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: "chatty-resolver",
+    mitre: [{ id: "T1071.004", name: "Application Layer Protocol: DNS", framework: "ATT&CK" }, { id: "T1048.003", name: "Exfiltration Over Unencrypted Non-C2 Protocol", framework: "ATT&CK" }],
     title: "Chatty Resolver",
     difficulty: "Medium",
     summary: "DNS volume is up and nobody can say why.",
@@ -117,6 +133,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: "heavy-suitcase",
+    mitre: [{ id: "T1048", name: "Exfiltration Over Alternative Protocol", framework: "ATT&CK" }, { id: "T1029", name: "Scheduled Transfer", framework: "ATT&CK" }],
     title: "Heavy Suitcase",
     difficulty: "Medium",
     summary: "Finance's laptop is sending a lot of data somewhere new.",
@@ -144,6 +161,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: "poisoned-well",
+    mitre: [{ id: "T1698", name: "Indirect Prompt Injection", framework: "ATT&CK" }, { id: "AML.T0051.001", name: "LLM Prompt Injection: Indirect", framework: "ATLAS" }, { id: "T1552.001", name: "Unsecured Credentials: Credentials In Files", framework: "ATT&CK" }],
     title: "Poisoned Well",
     difficulty: "Hard",
     summary: "Someone connected the AI agent to a new MCP server.",
@@ -170,8 +188,8 @@ export const SCENARIOS: Scenario[] = [
 ];
 
 export function scenarioInfo(s: Scenario): ScenarioInfo {
-  const { id, title, difficulty, summary, briefing, durationMs } = s;
-  return { id, title, difficulty, summary, briefing, durationMs };
+  const { id, title, difficulty, summary, briefing, durationMs, mitre } = s;
+  return { id, title, difficulty, summary, briefing, durationMs, mitre };
 }
 
 // ------------------------------------------------------------------ grading
@@ -198,6 +216,8 @@ export interface GradeLine {
 
 export interface Grade {
   score: number;
+  detected: boolean;
+  falsePositives: number;
   letter: "S" | "A" | "B" | "C" | "D" | "F";
   lines: GradeLine[];
   truth: Scenario["truth"] & { typeLabel: string; hostLabel: string };
@@ -267,6 +287,8 @@ export function gradeScenario(
   const letter = score >= 90 ? "S" : score >= 80 ? "A" : score >= 70 ? "B" : score >= 60 ? "C" : score >= 50 ? "D" : "F";
   return {
     score,
+    detected: !!firstHit,
+    falsePositives: fps,
     letter,
     lines,
     truth: {

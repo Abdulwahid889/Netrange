@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { CodeLab } from "../../../components/CodeLab";
+import { AppShell } from "../../../components/shell/AppShell";
 import { CHALLENGES } from "../../../engine/challenges";
 
 export function generateStaticParams() {
@@ -17,5 +18,9 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
   const i = CHALLENGES.findIndex((c) => c.id === id);
   if (i < 0) notFound();
   const next = CHALLENGES[i + 1];
-  return <CodeLab key={id} id={id} next={next && next.id !== "scratchpad" ? { id: next.id, title: next.title } : null} />;
+  return (
+    <AppShell compact>
+      <CodeLab key={id} id={id} next={next && next.id !== "scratchpad" ? { id: next.id, title: next.title } : null} />
+    </AppShell>
+  );
 }

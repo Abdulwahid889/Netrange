@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SiteFooter, SiteNav } from "../../components/SiteNav";
+import { AppShell } from "../../components/shell/AppShell";
 import { GLOSSARY } from "../../curriculum/glossary";
 import { ALL_LESSONS } from "../../curriculum/tracks";
 
@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: "Glossary · NetRange" };
 export default function GlossaryPage() {
   const entries = Object.entries(GLOSSARY).sort((a, b) => a[1].term.localeCompare(b[1].term));
   return (
-    <div className="site">
-      <SiteNav />
+    <AppShell>
+      <div className="hub">
       <section className="page-head">
         <div className="kicker">Glossary</div>
         <h1>Every term, in plain words.</h1>
@@ -30,7 +30,7 @@ export default function GlossaryPage() {
           );
         })}
       </dl>
-      <SiteFooter />
-    </div>
+      </div>
+    </AppShell>
   );
 }

@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { LearnHub } from "../../components/course/LearnHub";
-import { SiteFooter, SiteNav } from "../../components/SiteNav";
+import { AppShell } from "../../components/shell/AppShell";
 
 export const metadata: Metadata = { title: "Learn · NetRange" };
 
 export default function LearnPage() {
   return (
-    <div className="site">
-      <SiteNav />
+    <AppShell>
+      <div className="hub">
       <LearnHub />
-      <SiteFooter />
-    </div>
+      </div>
+    </AppShell>
   );
 }

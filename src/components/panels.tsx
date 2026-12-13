@@ -4,6 +4,7 @@ import Link from "next/link";
 import { memo, useEffect, useRef, useState } from "react";
 import type { InFlight, Layer, NetNode, TelemetryEvent, FirewallRule } from "../engine/types";
 import { PACKET_COLORS } from "./NetworkMap";
+import { TourButton } from "./shell/Tour";
 
 // ------------------------------------------------------------------ top bar
 
@@ -17,12 +18,10 @@ export function TopBar(props: {
   onPlayPause: () => void;
   onSpeed: (v: number) => void;
   right?: React.ReactNode;
+  tour?: string;
 }) {
   return (
     <header className="topbar">
-      <Link href="/" className="brand">
-        <span className="logo">◆</span> NetRange
-      </Link>
       <div className="crumb">
         {props.title}
         {props.tag && <span className="tag">{props.tag}</span>}
@@ -39,6 +38,7 @@ export function TopBar(props: {
           </button>
         ))}
         {props.right}
+        {props.tour && <TourButton id={props.tour} />}
       </div>
     </header>
   );

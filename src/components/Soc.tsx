@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { QUICK_COMMANDS, Terminal } from "./terminal/Terminal";
+import { careerEvent } from "../career/career";
 import { ATTACK_TYPES, type AttackType } from "../engine/scenarios";
 import type { TelemetryEvent } from "../engine/types";
 import { NetworkMap } from "./NetworkMap";
+import { MitreTags } from "./shell/Mitre";
 import { LogLine, TopBar } from "./panels";
 import { useSim } from "./useSim";
+import { Tour, TOURS } from "./shell/Tour";
 
 const SPEEDS = [
   { label: "1x", value: 1 },
@@ -50,6 +54,17 @@ export function Soc({ scenarioId }: { scenarioId: string }) {
   const siemRef = useRef<HTMLDivElement>(null);
   const seenAlerts = useRef(0);
   const [unread, setUnread] = useState(0);
+  const [center, setCenter] = useState<"siem" | "terminal">("siem");
+  const [pending, setPending] = useState<string | null>(null);
+  const onBlock = useCallback((ip: string) => send({ type: "block", ip }), [send]);
+  const onIsolate = useCallback((nodeId: string) => send({ type: "isolate", nodeId }), [send]);
+  const clearPending = useCallback(() => setPending(null), []);
+
+  useEffect(() => {
+    const g = sim.grade;
+    if (!g || !sim.scenario) return;
+    careerEvent({ type: "scenario", id: sim.scenario.id, title: sim.scenario.title, score: g.score, letter: g.letter, detected: g.detected, falsePositives: g.falsePositives });
+  }, [sim.grade, sim.scenario]);
 
   useEffect(() => {
     if (sim.scenario && !started) send({ type: "setRules", yaml: STARTER_RULES });
@@ -94,7 +109,9 @@ export function Soc({ scenarioId }: { scenarioId: string }) {
         onPlayPause={() => send({ type: sim.playing ? "pause" : "play" })}
         onSpeed={(v) => send({ type: "speed", value: v })}
         right={<button className="primary" onClick={() => setTab("report")}>Close case</button>}
+        tour="soc"
       />
+      <Tour id="soc" steps={TOURS.soc} enabled={started && !sim.grade} />
       <div className="shift-bar"><div style={{ width: `${Math.min(100, (now / duration) * 100)}%` }} className={overtime ? "over" : ""} /></div>
 
       <section className="soc-left">
@@ -108,7 +125,20 @@ export function Soc({ scenarioId }: { scenarioId: string }) {
       </section>
 
       <section className="siem">
-        <div className="siem-bar">
+        <div className="center-tabs">
+          <button className={center === "siem" ? "active" : ""} onClick={() => setCenter("siem")}>SIEM search</button>
+          <button className={center === "terminal" ? "active" : ""} onClick={() => setCenter("terminal")}>Terminal</button>
+          {center === "terminal" && (
+            <select className="quick-select" value="" onChange={(e) => e.target.value && setPending(e.target.value)}>
+              <option value="">Quick commands…</option>
+              {QUICK_COMMANDS.map((q) => <option key={q.label} value={q.cmd}>{q.label}</option>)}
+            </select>
+          )}
+        </div>
+        {center === "terminal" && (
+          <Terminal logs={sim.logs} nodes={nodes} onBlock={onBlock} onIsolate={onIsolate} pending={pending} onPendingUsed={clearPending} />
+        )}
+        <div className="siem-bar" hidden={center !== "siem"}>
           <input placeholder="Search logs: an IP, a username, a domain..." value={query} onChange={(e) => setQuery(e.target.value)} />
           <select value={cat} onChange={(e) => setCat(e.target.value)}>
             {categories.map((c) => <option key={c}>{c}</option>)}
@@ -117,6 +147,7 @@ export function Soc({ scenarioId }: { scenarioId: string }) {
         </div>
         <div
           className="siem-log"
+          hidden={center !== "siem"}
           ref={siemRef}
           onScroll={(ev) => {
             const el = ev.currentTarget;
@@ -128,7 +159,7 @@ export function Soc({ scenarioId }: { scenarioId: string }) {
             <LogLine key={e.id} e={e} selected={selected?.id === e.id} onClick={() => setSelected(e)} />
           ))}
         </div>
-        {selected && (
+        {selected && center === "siem" && (
           <div className="event-detail">
             <div className="inspector-head">
               <span>{selected.category} event · {selected.source} · T+{(selected.t / 1000).toFixed(3)}s</span>
@@ -241,6 +272,7 @@ export function Soc({ scenarioId }: { scenarioId: string }) {
             <h2>{sim.scenario.title}</h2>
             <p>{sim.scenario.briefing}</p>
             <ul className="howto">
+              <li>New: switch the center panel to <b>Terminal</b> to grep the raw log files.</li>
               <li>Logs from the firewall, DNS, web server, SSH and the AI agent's MCP gateway stream into the SIEM.</li>
               <li>Write detection rules. Only your rules raise alerts, and noisy rules cost points.</li>
               <li>Contain the threat, then close the case with a report.</li>
@@ -266,6 +298,7 @@ export function Soc({ scenarioId }: { scenarioId: string }) {
             ))}
             <div className="truth">
               <b>What really happened:</b> {sim.grade.truth.typeLabel} from <code>{sim.grade.truth.attackerIp}</code>, affecting {sim.grade.truth.hostLabel}.
+              {sim.scenario && <><div className="truth-k">MITRE techniques</div><MitreTags techniques={sim.scenario.mitre} /></>}
             </div>
             <div className="row-btns">
               <button className="primary" onClick={() => window.location.reload()}>Replay scenario</button>

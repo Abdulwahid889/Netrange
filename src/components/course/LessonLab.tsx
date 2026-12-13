@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { careerEvent } from "../../career/career";
 import type { LabSpec } from "../../curriculum/types";
 import { NetworkMap } from "../NetworkMap";
 import { Console, PacketInspector } from "../panels";
 import { useSim } from "../useSim";
 import { Inline } from "./Prose";
+import { Tour, TourButton, TOURS } from "../shell/Tour";
 
 const SPEEDS = [
   { label: "100x slow", value: 0.01 },
@@ -46,6 +48,7 @@ export function LessonLab({ lessonId, lab, onDone }: { lessonId: string; lab: La
 
   return (
     <div className="lesson-lab">
+      <Tour id="lesson" steps={TOURS.lesson} />
       <div className="lab-head">
         <span className="lab-title"><span className={`dot ${sim.playing ? "live" : ""}`} /> Live lab</span>
         <span className="clock">T+{((snap?.now ?? 0) / 1000).toFixed(3)}s</span>
@@ -55,6 +58,7 @@ export function LessonLab({ lessonId, lab, onDone }: { lessonId: string; lab: La
             <button key={s.value} className={sim.speed === s.value ? "active" : ""} onClick={() => send({ type: "speed", value: s.value })}>{s.label}</button>
           ))}
           <button className="ghost" onClick={() => { reported.current = false; sim.restart(); }} title="Start the lab over">Reset lab</button>
+          <TourButton id="lesson" />
         </div>
       </div>
 
@@ -79,7 +83,10 @@ export function LessonLab({ lessonId, lab, onDone }: { lessonId: string; lab: La
                 setPortIp(n.ip);
               }
             }}
-            onSelectPacket={(id) => send({ type: "inspect", packetId: id })}
+            onSelectPacket={(id) => {
+              send({ type: "inspect", packetId: id });
+              careerEvent({ type: "stat", name: "inspected" });
+            }}
           />
         )}
         {sim.inspected && <PacketInspector data={sim.inspected} nodes={nodes} onClose={sim.clearInspect} />}
@@ -118,7 +125,10 @@ export function LessonLab({ lessonId, lab, onDone }: { lessonId: string; lab: La
               <input className="mono" list="lab-ips" value={to} placeholder="IP address" onChange={(e) => setTo(e.target.value)} />
               <label className="inline small">Count<input type="number" min={1} max={20} value={count} onChange={(e) => setCount(Number(e.target.value))} /></label>
               <label className="inline small">TTL<input type="number" min={1} max={64} value={ttl} onChange={(e) => setTtl(Number(e.target.value))} /></label>
-              <button className="primary" disabled={!/^\d+\.\d+\.\d+\.\d+$/.test(to.trim())} onClick={() => send({ type: "ping", from, dstIp: to.trim(), opts: { count, ttl } })}>Send ping</button>
+              <button className="primary" disabled={!/^\d+\.\d+\.\d+\.\d+$/.test(to.trim())} onClick={() => {
+                send({ type: "ping", from, dstIp: to.trim(), opts: { count, ttl } });
+                careerEvent({ type: "stat", name: "pings" });
+              }}>Send ping</button>
             </div>
           )}
 
@@ -152,7 +162,10 @@ export function LessonLab({ lessonId, lab, onDone }: { lessonId: string; lab: La
                   <label className="inline">Loss <code>{Math.round(link.lossRate * 100)}%</code>
                     <input type="range" min={0} max={100} value={Math.round(link.lossRate * 100)} onChange={(e) => send({ type: "setLink", id: link.id, patch: { lossRate: Number(e.target.value) / 100 } })} />
                   </label>
-                  <button className={link.up ? "danger" : "primary"} onClick={() => send({ type: "setLink", id: link.id, patch: { up: !link.up } })}>
+                  <button className={link.up ? "danger" : "primary"} onClick={() => {
+                    send({ type: "setLink", id: link.id, patch: { up: !link.up } });
+                    if (link.up) careerEvent({ type: "stat", name: "cablesCut" });
+                  }}>
                     {link.up ? "Cut cable" : "Reconnect cable"}
                   </button>
                 </>

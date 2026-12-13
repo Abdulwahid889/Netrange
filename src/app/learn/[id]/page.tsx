@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Lab } from "../../../components/Lab";
+import { AppShell } from "../../../components/shell/AppShell";
 import { MISSIONS } from "../../../engine/missions";
 
 export function generateStaticParams() {
@@ -17,5 +18,9 @@ export default async function MissionPage({ params }: { params: Promise<{ id: st
   const i = MISSIONS.findIndex((m) => m.id === id);
   if (i < 0) notFound();
   const next = MISSIONS[i + 1];
-  return <Lab mode={{ kind: "mission", id }} nextMission={next ? { id: next.id, title: next.title } : null} />;
+  return (
+    <AppShell compact>
+      <Lab mode={{ kind: "mission", id }} nextMission={next ? { id: next.id, title: next.title } : null} />
+    </AppShell>
+  );
 }

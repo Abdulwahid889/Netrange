@@ -56,6 +56,9 @@ ctx.onmessage = (ev: MessageEvent<ToWorker>) => {
       world.sim.setLink(msg.id, msg.patch);
       session.lessonSignal({ type: "action", name: "setLink", linkId: msg.id });
       break;
+    case "launchAttack":
+      session.launchAttack(msg.id);
+      break;
     case "portTest":
       session.portTest(msg.from, msg.ip, msg.port);
       break;

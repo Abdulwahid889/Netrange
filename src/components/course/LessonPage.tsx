@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
+import { careerEvent } from "../../career/career";
 import { GLOSSARY } from "../../curriculum/glossary";
 import { findLesson } from "../../curriculum/tracks";
 import { LessonLab } from "./LessonLab";
@@ -14,15 +15,20 @@ export function LessonPage({ id }: { id: string }) {
   const { lesson, track, next, prev } = found;
   const { store, update } = useProgress();
   const p = store[lesson.id] ?? {};
-  const onLabDone = useCallback(() => update(lesson.id, { lab: true }), [update, lesson.id]);
+  const onLabDone = useCallback(() => {
+    update(lesson.id, { lab: true });
+    careerEvent({ type: "award", key: `lab:${lesson.id}`, xp: 40, label: `Lab complete: ${lesson.title}` });
+  }, [update, lesson.id, lesson.title]);
+
+  useEffect(() => {
+    if (p.done) careerEvent({ type: "lesson", id: lesson.id, title: lesson.title });
+  }, [p.done, lesson.id, lesson.title]);
 
   return (
     <div className="lesson-page">
       <article className="lesson-article">
         <nav className="lesson-nav">
-          <Link href="/" className="brand"><span className="logo">◆</span> NetRange</Link>
-          <span className="sep">/</span>
-          <Link href="/learn">Learn</Link>
+          <Link href="/learn">Course</Link>
           <span className="sep">/</span>
           <span>Track {track.number}: {track.title}</span>
         </nav>
@@ -59,7 +65,11 @@ export function LessonPage({ id }: { id: string }) {
 
         <section className="lesson-section">
           <h2>Check your understanding</h2>
-          <Quiz questions={lesson.quiz} onFinish={(c, t) => update(lesson.id, { quizBest: c, quizTotal: t })} />
+          <Quiz questions={lesson.quiz} onFinish={(c, t) => {
+            update(lesson.id, { quizBest: c, quizTotal: t });
+            if (c / t >= 0.6) careerEvent({ type: "award", key: `quiz:${lesson.id}`, xp: 25, label: `Quiz passed: ${lesson.title}` });
+            if (c === t) careerEvent({ type: "stat", name: "perfectQuizzes" });
+          }} />
         </section>
 
         <section className="lesson-section">

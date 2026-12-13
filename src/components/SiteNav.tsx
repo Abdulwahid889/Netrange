@@ -5,13 +5,16 @@ export function SiteNav() {
     <nav className="site-nav">
       <Link href="/" className="brand"><span className="logo">◆</span> NetRange</Link>
       <div className="site-links">
-        <Link href="/learn">Learn</Link>
-        <Link href="/defend">Defend</Link>
+        <Link href="/learn">Course</Link>
+        <Link href="/defend">SOC</Link>
+        <Link href="/terminal">Terminal</Link>
         <Link href="/code">Code Lab</Link>
-        <Link href="/sandbox">Sandbox</Link>
         <Link href="/glossary">Glossary</Link>
       </div>
-      <Link href="/lesson/what-is-a-network" className="btn primary small">Start learning</Link>
+      <div className="nav-ctas">
+        <Link href="/dashboard" className="btn small">Open the app</Link>
+        <Link href="/lesson/what-is-a-network" className="btn primary small">Start learning</Link>
+      </div>
     </nav>
   );
 }

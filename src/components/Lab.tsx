@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { careerEvent } from "../career/career";
 import type { Mode } from "../engine/session";
 import { Legend, NetworkMap } from "./NetworkMap";
 import { Console, DnsEditor, FirewallEditor, PacketInspector, TopBar } from "./panels";
 import { useSim } from "./useSim";
+import { Tour, TOURS } from "./shell/Tour";
 
 const SPEEDS = [
   { label: "100x slow", value: 0.01 },
@@ -29,6 +31,10 @@ export function Lab({ mode, nextMission }: { mode: Mode; nextMission?: { id: str
   const [hintsShown, setHintsShown] = useState(0);
 
   const link = useMemo(() => snap?.links.find((l) => l.id === selectedLink) ?? null, [snap, selectedLink]);
+
+  useEffect(() => {
+    if (sim.missionComplete && sim.mission) careerEvent({ type: "mission", id: sim.mission.id, title: sim.mission.title });
+  }, [sim.missionComplete, sim.mission]);
   const name = (id: string) => nodes.find((n) => n.id === id)?.label ?? id;
   const sources = nodes.filter((n) => n.kind === "host" || n.kind === "server");
 
@@ -43,7 +49,9 @@ export function Lab({ mode, nextMission }: { mode: Mode; nextMission?: { id: str
         speeds={SPEEDS}
         onPlayPause={() => send({ type: sim.playing ? "pause" : "play" })}
         onSpeed={(v) => send({ type: "speed", value: v })}
+        tour="sandbox"
       />
+      <Tour id="sandbox" steps={TOURS.sandbox} />
 
       <section className="stage">
         {snap && (
@@ -65,7 +73,10 @@ export function Lab({ mode, nextMission }: { mode: Mode; nextMission?: { id: str
               if (n && (n.kind === "host" || n.kind === "server")) setFrom(id);
               else if (n) setTo(n.ip);
             }}
-            onSelectPacket={(id) => send({ type: "inspect", packetId: id })}
+            onSelectPacket={(id) => {
+              send({ type: "inspect", packetId: id });
+              careerEvent({ type: "stat", name: "inspected" });
+            }}
           />
         )}
         <Legend />
@@ -136,7 +147,10 @@ export function Lab({ mode, nextMission }: { mode: Mode; nextMission?: { id: str
               <label>Count<input type="number" min={1} max={30} value={count} onChange={(e) => setCount(Number(e.target.value))} /></label>
               <label>TTL<input type="number" min={1} max={64} value={ttl} onChange={(e) => setTtl(Number(e.target.value))} /></label>
             </div>
-            <button className="primary" onClick={() => send({ type: "ping", from, dstIp: to, opts: { count, ttl } })}>Send ping</button>
+            <button className="primary" onClick={() => {
+              send({ type: "ping", from, dstIp: to, opts: { count, ttl } });
+              careerEvent({ type: "stat", name: "pings" });
+            }}>Send ping</button>
 
             <h3>Browse</h3>
             <input className="mono" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send({ type: "browse", from, url })} />
@@ -180,7 +194,10 @@ export function Lab({ mode, nextMission }: { mode: Mode; nextMission?: { id: str
                     onChange={(e) => send({ type: "setLink", id: link.id, patch: { bandwidthMbps: 10 ** (Number(e.target.value) - 1) } })} />
                 </label>
                 <div className="hint">Load: {(((snap?.linkLoad[link.id] ?? 0) * 8) / 1e6).toFixed(2)} Mbps over the last simulated second</div>
-                <button className={link.up ? "danger" : "primary"} onClick={() => send({ type: "setLink", id: link.id, patch: { up: !link.up } })}>
+                <button className={link.up ? "danger" : "primary"} onClick={() => {
+                  send({ type: "setLink", id: link.id, patch: { up: !link.up } });
+                  if (link.up) careerEvent({ type: "stat", name: "cablesCut" });
+                }}>
                   {link.up ? "Cut this cable" : "Reconnect cable"}
                 </button>
               </>

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Soc } from "../../../components/Soc";
+import { AppShell } from "../../../components/shell/AppShell";
 import { SCENARIOS } from "../../../engine/scenarios";
 
 export function generateStaticParams() {
@@ -15,5 +16,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function ScenarioPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!SCENARIOS.some((s) => s.id === id)) notFound();
-  return <Soc scenarioId={id} />;
+  return (
+    <AppShell compact>
+      <Soc scenarioId={id} />
+    </AppShell>
+  );
 }

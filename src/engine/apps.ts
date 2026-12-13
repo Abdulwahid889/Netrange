@@ -286,7 +286,7 @@ export function sshServer(sim: Simulation, nodeId: string, users: Record<string,
       c.send({ kind: "SSH", dir: "result", ok }, 120);
       sim.emit(sim.node(nodeId).label, "auth", ok ? "info" : "warn",
         `sshd: ${ok ? "Accepted" : "Failed"} password for ${app.user} from ${c.remoteIp} port ${c.remotePort}`,
-        { event: "login", service: "sshd", src: c.remoteIp, user: app.user, result: ok ? "success" : "failure", ...attackFields(c.tag) },
+        { event: "login", service: "sshd", src: c.remoteIp, src_port: c.remotePort, user: app.user, result: ok ? "success" : "failure", ...attackFields(c.tag) },
       );
     };
   });

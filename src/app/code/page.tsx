@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SiteFooter, SiteNav } from "../../components/SiteNav";
+import { AppShell } from "../../components/shell/AppShell";
 import { CHALLENGES } from "../../engine/challenges";
 
 export const metadata: Metadata = { title: "Code Lab · NetRange" };
 
 export default function CodePage() {
   return (
-    <div className="site">
-      <SiteNav />
+    <AppShell>
+      <div className="hub">
       <section className="page-head">
         <div className="kicker">Code Lab</div>
         <h1>Write real code against a live network.</h1>
@@ -34,7 +34,7 @@ net.on("auth", (e) => {
           </Link>
         ))}
       </section>
-      <SiteFooter />
-    </div>
+      </div>
+    </AppShell>
   );
 }

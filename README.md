@@ -7,6 +7,23 @@ network packet by packet. Every log line, alert and attack is produced by the si
 
 <!-- Put a GIF of the app here. It is the first thing recruiters see. -->
 
+## The app
+
+NetRange runs as one app with a sidebar (Dashboard, Course, Missions, Glossary, SOC Scenarios, Terminal,
+Code Lab, Sandbox) and a career system: XP, 10 levels from Trainee to Network Defender, and 17 achievements
+earned across every section. Progress lives in the browser. Every workspace has a first-visit guided tour
+(replay it with the ? button).
+
+**Live log terminal.** A Unix-style shell (`cat`, `head`, `tail`, `grep -i -v -c -o`, `wc`, `sort -n -r -u -t -k`,
+`uniq -c`, `cut`, `awk '{print $N}'`, pipes, history, tab completion) over log files generated live from the
+engine's telemetry: `/var/log/auth.log` (sshd format), `/var/log/firewall.log`, `/var/log/dns/query.log`,
+`/var/log/nginx/access.log` (combined format), `/var/log/mcp/gateway.log` (JSON lines), `/var/log/tcp.log`
+and `/var/log/syslog`. Plus SOC commands: `intel IP`, `block IP`, `isolate HOST`. Available inside every SOC
+scenario and on /terminal, where you can hide a random attack in live traffic and hunt for it.
+
+**MITRE ATT&CK mapping.** Each SOC scenario is tagged with ATT&CK techniques (and MITRE ATLAS for the AI-agent
+attack), revealed after you close the case so they don't give the answer away.
+
 ## Ways to use it
 
 | Mode | What you do |
@@ -25,7 +42,7 @@ Defend scenarios: port scan, SSH brute force, DNS tunneling, data exfiltration, 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm test         # 68 tests: engine, rules, every scenario, mission, code challenge and lesson lab end to end, plus content checks
+npm test         # 82 tests: engine, rules, every scenario, mission, code challenge and lesson lab end to end, plus content checks
 npm run build    # production build
 ```
 

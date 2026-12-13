@@ -3,10 +3,12 @@
 import Editor, { loader, type BeforeMount, type OnMount } from "@monaco-editor/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { careerEvent } from "../career/career";
 import { NET_DTS } from "../engine/scripting";
 import { Legend, NetworkMap } from "./NetworkMap";
 import { Console, TopBar } from "./panels";
 import { useSim } from "./useSim";
+import { Tour, TOURS } from "./shell/Tour";
 
 const SPEEDS = [
   { label: "20x slow", value: 0.05 },
@@ -94,6 +96,9 @@ export function CodeLab({ id, next }: { id: string; next?: { id: string; title: 
   };
 
   const verdict = sim.scriptStatus.verdict;
+  useEffect(() => {
+    if (verdict?.pass && challenge) careerEvent({ type: "challenge", id: challenge.id, title: challenge.title });
+  }, [verdict, challenge]);
   const sources = nodes.filter((n) => n.kind === "host" || n.kind === "server" || n.kind === "external");
 
   return (
@@ -108,7 +113,9 @@ export function CodeLab({ id, next }: { id: string; next?: { id: string; title: 
         onPlayPause={() => send({ type: sim.playing ? "pause" : "play" })}
         onSpeed={(v) => send({ type: "speed", value: v })}
         right={<button onClick={sim.restart} title="Throw away the simulation and start fresh">Reset network</button>}
+        tour="code"
       />
+      <Tour id="code" steps={TOURS.code} />
 
       <section className="stage">
         {snap && (

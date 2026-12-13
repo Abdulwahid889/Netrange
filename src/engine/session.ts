@@ -112,6 +112,14 @@ export class Session {
     };
   }
 
+  /** Terminal practice: start a scenario's attack inside a free-play network. */
+  launchAttack(id: string, delayMs = 8000): void {
+    const s = SCENARIOS.find((x) => x.id === id);
+    if (!s) throw new Error(`Unknown scenario ${id}`);
+    this.world.startBackground();
+    s.run(this.world, this.world.sim.now + delayMs);
+  }
+
   // -------------------------------------------------------------- lessons
 
   /** Feed a telemetry event or a player action to the current lab step. */
