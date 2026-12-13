@@ -1,5 +1,5 @@
 import Link from "next/link";
-
+ 
 export function SiteNav() {
   return (
     <nav className="site-nav">
@@ -18,11 +18,12 @@ export function SiteNav() {
     </nav>
   );
 }
-
+ 
 export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div><span className="logo">◆</span> NetRange. A discrete-event network and SOC simulator that runs entirely in your browser.</div>
+      <div>Built by Abdul Khan</div>
       <div className="foot-links">
         <Link href="/learn">Learn</Link>
         <Link href="/defend">Defend</Link>
@@ -32,3 +33,4 @@ export function SiteFooter() {
     </footer>
   );
 }
+ 
