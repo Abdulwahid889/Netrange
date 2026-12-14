@@ -11,6 +11,7 @@ import { MitreTags } from "./shell/Mitre";
 import { LogLine, TopBar } from "./panels";
 import { useSim } from "./useSim";
 import { Tour, TOURS } from "./shell/Tour";
+import { DesktopNote } from "./shell/DesktopNote";
 
 const SPEEDS = [
   { label: "1x", value: 1 },
@@ -111,6 +112,7 @@ export function Soc({ scenarioId }: { scenarioId: string }) {
         right={<button className="primary" onClick={() => setTab("report")}>Close case</button>}
         tour="soc"
       />
+      <DesktopNote what="The SOC" />
       <Tour id="soc" steps={TOURS.soc} enabled={started && !sim.grade} />
       <div className="shift-bar"><div style={{ width: `${Math.min(100, (now / duration) * 100)}%` }} className={overtime ? "over" : ""} /></div>
 

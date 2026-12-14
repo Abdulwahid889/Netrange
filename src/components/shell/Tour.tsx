@@ -72,6 +72,16 @@ export function Tour({ id, steps, enabled = true }: { id: string; steps: TourSte
     };
   }, [measure, open]);
 
+  // On a phone the panels are stacked, so the highlighted element may be below the fold.
+  // Scroll it into view once when the step changes.
+  useEffect(() => {
+    if (!open || !step?.target) return;
+    const el = document.querySelector(step.target);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView({ block: "center" });
+  }, [open, step]);
+
   const close = () => {
     setOpen(false);
     try {
@@ -84,7 +94,7 @@ export function Tour({ id, steps, enabled = true }: { id: string; steps: TourSte
   if (!open || !step) return null;
 
   // Place the card next to the highlighted element, or in the middle of the screen.
-  const W = 340;
+  const W = Math.min(340, window.innerWidth - 28); // never wider than a phone screen
   let style: React.CSSProperties = { left: "50%", top: "50%", transform: "translate(-50%, -50%)" };
   if (rect) {
     const vw = window.innerWidth;

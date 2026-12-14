@@ -9,6 +9,7 @@ import { Legend, NetworkMap } from "./NetworkMap";
 import { Console, TopBar } from "./panels";
 import { useSim } from "./useSim";
 import { Tour, TOURS } from "./shell/Tour";
+import { DesktopNote } from "./shell/DesktopNote";
 
 const SPEEDS = [
   { label: "20x slow", value: 0.05 },
@@ -40,6 +41,12 @@ export function CodeLab({ id, next }: { id: string; next?: { id: string; title: 
       if (!mounted.current) setEditorFailed(true);
     }, 10_000);
     return () => clearTimeout(t);
+  }, []);
+
+  // Touch-only devices (phones, tablets): Monaco's touch and on-screen keyboard
+  // support is poor, so use the plain textarea there from the start.
+  useEffect(() => {
+    if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) setEditorFailed(true);
   }, []);
 
   // Load saved code (or the starter) once the challenge info arrives.
@@ -115,6 +122,7 @@ export function CodeLab({ id, next }: { id: string; next?: { id: string; title: 
         right={<button onClick={sim.restart} title="Throw away the simulation and start fresh">Reset network</button>}
         tour="code"
       />
+      <DesktopNote what="The Code Lab" />
       <Tour id="code" steps={TOURS.code} />
 
       <section className="stage">

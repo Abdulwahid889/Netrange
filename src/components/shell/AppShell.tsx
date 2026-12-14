@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useCareer } from "../../career/career";
 import { levelFor } from "../../career/core";
 
@@ -44,9 +45,23 @@ export function AppShell({ children, compact = false }: { children: React.ReactN
   const path = usePathname() ?? "";
   const career = useCareer();
   const lvl = levelFor(career.xp);
+  // Phones only: the sidebar becomes a slide-in menu. This tracks whether it is open.
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Close the menu whenever the user lands on a new page.
+  useEffect(() => setMenuOpen(false), [path]);
 
   return (
-    <div className={`shell ${compact ? "compact" : ""}`}>
+    <div className={`shell ${compact ? "compact" : ""} ${menuOpen ? "menu-open" : ""}`}>
+      {/* Phone-only top bar. Hidden on desktop by CSS. */}
+      <header className="mobile-bar">
+        <button className="menu-btn" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen}>
+          {menuOpen ? "✕" : "☰"}
+        </button>
+        <Link href="/" className="brand"><span className="logo">◆</span> NetRange</Link>
+        <Link href="/dashboard" className="lvl-badge mobile-lvl">Lv {lvl.level}</Link>
+      </header>
+      {menuOpen && <div className="menu-backdrop" onClick={() => setMenuOpen(false)} />}
       <aside className="sidebar">
         <Link href="/" className="side-brand" title="NetRange home">
           <span className="logo">◆</span>

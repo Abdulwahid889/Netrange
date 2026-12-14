@@ -272,7 +272,7 @@ button.big { padding: 12px; font-size: 14px; margin-top: 6px; }
 .mode-card ul { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
 .mode-card li { display: flex; gap: 10px; align-items: baseline; }
 .mode-card li span { font: 11px var(--mono); color: var(--accent); }
-.mode-card li em { font-style: normal; color: var(--dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mode-card li em { min-width: 0; font-style: normal; color: var(--dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .go { color: var(--accent); font-size: 13.5px; font-weight: 600; margin-top: auto; }
 .diff { font: 600 10px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 7px; border-radius: 999px; border: 1px solid; }
 .diff.easy { color: var(--good); }
@@ -311,7 +311,9 @@ button.big { padding: 12px; font-size: 14px; margin-top: 6px; }
 .foot-links { display: flex; gap: 18px; }
 
 @media (max-width: 900px) {
-  .hero, .mode-grid, .card-list.two { grid-template-columns: 1fr; }
+  /* minmax(0, 1fr) instead of 1fr: a plain 1fr column refuses to get narrower than its
+     widest no-wrap line, which pushed the landing page to 620px wide on phones. */
+  .hero, .mode-grid, .card-list.two { grid-template-columns: minmax(0, 1fr); }
   .proto-grid, .engine-grid { grid-template-columns: 1fr 1fr; }
   .hero h1 { font-size: 38px; }
   .site-links { display: none; }
@@ -365,7 +367,7 @@ label.inline select { width: auto; }
 .code-list span { font: 11px var(--mono); color: var(--accent); }
 .code-list em { font-style: normal; color: var(--dim); font-size: 12px; }
 .code-sample.left { margin: 0 0 28px; }
-@media (max-width: 900px) { .code-band { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .code-band { grid-template-columns: minmax(0, 1fr); } }
 .fallback-editor { width: 100%; height: 100%; border: 0; border-radius: 0; background: #070b12; font: 13px/1.6 var(--mono); padding: 12px; resize: none; tab-size: 2; }
 
 /* ------------------------------------------------------------------ course */
@@ -712,4 +714,131 @@ a.mitre-tag:hover { border-color: #fb7185; }
 @media (max-width: 1000px) {
   .dash-head, .dash-cols { grid-template-columns: 1fr; }
   .stat-grid, .ach-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ------------------------------------------------------------ phone layout
+   Everything below only applies on screens 760px wide or less (phones, small tablets
+   in portrait). Desktop is untouched. The idea:
+   1. The sidebar turns into a slide-in menu opened from a small top bar.
+   2. The side-by-side workspaces (lab, SOC, code lab, terminal) stack into one
+      scrolling column: top bar, map, then the panels underneath.
+   3. Tap targets get bigger and form fields use 16px text so iPhones don't zoom in. */
+
+.mobile-bar, .desktop-note, .menu-backdrop { display: none; }
+
+@media (max-width: 760px) {
+  /* --- 1. app shell: top bar + slide-in menu --- */
+  .shell, .shell.compact { grid-template-columns: minmax(0, 1fr); grid-template-rows: 52px minmax(0, 1fr); height: 100dvh; }
+  .shell-main { height: auto; }
+  .mobile-bar {
+    display: flex; align-items: center; gap: 12px; padding: 0 12px;
+    background: #060a11; border-bottom: 1px solid var(--border); z-index: 60;
+  }
+  .menu-btn { width: 40px; height: 40px; padding: 0; font-size: 18px; }
+  .mobile-lvl { margin-left: auto; }
+  .sidebar {
+    position: fixed; top: 52px; bottom: 0; left: 0; width: 260px; z-index: 60;
+    transform: translateX(-100%); transition: transform .2s ease;
+  }
+  .shell.menu-open .sidebar { transform: none; }
+  .menu-backdrop { display: block; position: fixed; inset: 52px 0 0 0; background: rgba(2, 5, 9, 0.6); z-index: 55; }
+  .side-brand { display: none; }
+  /* Inside the menu, always show the full labels, even on pages that use the icon rail. */
+  .shell.compact .side-label, .shell.compact .side-section { display: revert; }
+  .shell.compact .side-item { justify-content: flex-start; padding: 11px 10px; }
+  .shell.compact .side-nav { padding: 10px; gap: 14px; }
+  .shell.compact .side-group { border-bottom: 0; padding-bottom: 0; }
+  .shell.compact .side-career { margin: 10px; padding: 12px; align-items: stretch; }
+  .side-item { padding: 11px 10px; }
+
+  /* --- 2. workspaces: one column that scrolls --- */
+  .lab, .soc, .codelab, .term-page,
+  .shell .lab, .shell .soc, .shell .codelab, .shell .term-page {
+    display: flex; flex-direction: column; height: auto; overflow: visible;
+  }
+  .shift-bar { height: 3px; flex-shrink: 0; }
+  .topbar { flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px; min-height: 54px; }
+  .crumb { flex: 1 1 100%; font-size: 14px; flex-wrap: wrap; }
+  /* play + speed buttons: one row you can swipe sideways, instead of two rows of buttons */
+  .controls { margin-left: 0; max-width: 100%; overflow-x: auto; }
+  .controls button { flex-shrink: 0; }
+  /* the map keeps its real shape (1000 x 560) instead of a fixed height */
+  .stage { aspect-ratio: 1000 / 560; flex-shrink: 0; }
+  .legend { left: 8px; bottom: 4px; gap: 8px; font-size: 9.5px; flex-wrap: wrap; }
+  .panel { border-left: 0; border-top: 1px solid var(--border); overflow: visible; }
+  .console-wrap { height: 260px; flex-shrink: 0; }
+  /* log lines: drop the source column and let the message wrap instead of being cut off */
+  .line, .alert-events .line { grid-template-columns: 62px 52px minmax(0, 1fr); gap: 6px; }
+  .line .src { display: none; }
+  .line .msg { white-space: pre-wrap; word-break: break-word; }
+  /* the packet inspector and success cards float above the page instead of
+     being squeezed into the small map */
+  .inspector-card, .lab-map .inspector-card {
+    position: fixed; left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 60dvh; z-index: 45;
+  }
+  .success-card { position: fixed; top: 64px; z-index: 45; }
+
+  /* SOC: map + stats, then the SIEM, then the right panel */
+  .soc-left { border-right: 0; padding-bottom: 12px; }
+  .siem { height: 75dvh; flex-shrink: 0; border-top: 1px solid var(--border); }
+  .siem-bar { flex-wrap: wrap; }
+  .siem-bar input { flex: 1 1 100%; }
+  .siem-bar select { flex: 1; }
+  .center-tabs { flex-wrap: wrap; }
+  .quick-select { width: 100%; margin: 4px 0; }
+  .rules textarea { min-height: 280px; }
+
+  /* Code Lab: map, then the editor with a fixed height, then the output */
+  .editor-pane { border-left: 0; border-top: 1px solid var(--border); }
+  .brief-card { max-height: none; }
+  .editor-wrap { height: 55dvh; flex: none; }
+
+  /* Terminal page: terminal first, side panel under it */
+  .term-main { height: 70dvh; flex-shrink: 0; }
+  .term-side { padding-top: 0; }
+
+  /* Lesson lab: smaller inspector width was 300px */
+  .lesson-article { padding: 0 16px 40px; }
+  .lesson-header h1 { font-size: 30px; }
+  .lab-head { flex-wrap: wrap; }
+
+  /* honest note on the heavy workspaces */
+  .desktop-note {
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 12.5px; line-height: 1.45;
+    color: #fcd34d; background: #2a1a06; border-bottom: 1px solid #7c4a10;
+  }
+  .desktop-note button { margin-left: auto; flex-shrink: 0; }
+
+  /* --- landing and hub pages --- */
+  .site { padding: 0 16px; }
+  .site-nav { gap: 12px; }
+  .site-nav .brand { white-space: nowrap; }
+  .nav-ctas { gap: 6px; }
+  .hero { padding: 24px 0 40px; gap: 24px; }
+  .hero h1 { font-size: 32px; }
+  .band { padding: 44px 0; }
+  .section-head h2, .page-head h1, .cta h2, .code-band h2 { font-size: 26px; }
+  .proto-grid, .engine-grid { grid-template-columns: minmax(0, 1fr); }
+  .code-sample { overflow-x: auto; }
+  .track { padding: 18px 16px; }
+  .track-head { flex-direction: column; gap: 12px; }
+  .track-progress { align-items: flex-start; min-width: 0; width: 100%; }
+  .track-progress .bar { width: 100%; }
+  .site-footer { flex-direction: column; gap: 12px; }
+  .hub { padding: 0 16px 32px; }
+  .hub .page-head { padding-top: 24px; }
+  .page-head h1 { font-size: 28px; }
+  .card { padding: 16px; gap: 12px; flex-wrap: wrap; }
+  .mode-card { padding: 20px; }
+  .dash-head h1 { font-size: 28px; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .ach-grid { grid-template-columns: minmax(0, 1fr); }
+  .ladder { grid-template-columns: 1fr 1fr; }
+  .modal { padding: 20px; max-height: 90dvh; overflow-y: auto; }
+  .toaster { left: 12px; right: 12px; bottom: 12px; }
+
+  /* --- 3. touch: bigger tap targets, no auto-zoom on inputs --- */
+  button, .btn.small { min-height: 38px; }
+  .chip, .quick button, .fw-btns button, .tour-btn { min-height: 0; }
+  input, select, textarea, .input-line input, .fallback-editor { font-size: 16px; }
 }
